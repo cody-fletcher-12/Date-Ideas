@@ -13,25 +13,25 @@
 :root {
   --radius: 0.875rem;
 
-  --background: oklch(0.975 0.012 75);
-  --foreground: oklch(0.24 0.025 40);
-  --card: oklch(0.993 0.006 80);
+  --background: oklch(0.968 0.018 18);
+  --foreground: oklch(0.24 0.03 25);
+  --card: oklch(0.995 0.005 20);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.993 0.006 80);
+  --popover: oklch(0.995 0.005 20);
   --popover-foreground: var(--foreground);
   --primary: oklch(0.56 0.17 30);
   --primary-foreground: oklch(0.985 0.01 75);
-  --secondary: oklch(0.935 0.02 70);
+  --secondary: oklch(0.93 0.025 20);
   --secondary-foreground: oklch(0.3 0.03 40);
-  --muted: oklch(0.945 0.016 72);
-  --muted-foreground: oklch(0.47 0.03 45);
-  --accent: oklch(0.93 0.035 45);
+  --muted: oklch(0.938 0.02 18);
+  --muted-foreground: oklch(0.47 0.035 25);
+  --accent: oklch(0.915 0.045 22);
   --accent-foreground: oklch(0.3 0.05 35);
   --destructive: oklch(0.52 0.19 25);
-  --border: oklch(0.89 0.02 65);
-  --input: oklch(0.86 0.025 65);
+  --border: oklch(0.885 0.025 20);
+  --input: oklch(0.85 0.03 20);
   --ring: oklch(0.56 0.17 30);
-  --chrome: oklch(0.955 0.016 72);
+  --chrome: oklch(0.955 0.02 18);
 
   /* Swatches: --swatch-x is a mid tone for dots/rings, -bg a tint, -fg readable text on the tint */
   --swatch-rose: oklch(0.62 0.17 0);

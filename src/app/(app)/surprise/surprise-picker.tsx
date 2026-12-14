@@ -62,7 +62,7 @@ export function SurprisePicker({
       }
       setIndex(Math.floor(Math.random() * candidates.length));
       // Slow down towards the end, like a wheel settling.
-      timer.current = window.setTimeout(tick, 45 + step * step * 6);
+      timer.current = window.setTimeout(tick, 45 + step * step * 3);
     };
     tick();
   }, [candidates]);
