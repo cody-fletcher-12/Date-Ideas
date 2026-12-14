@@ -1,4 +1,4 @@
-# Date Ideas
+# Date Jar
 
 A small, installable web app (PWA) where two people share one list of date ideas: add ideas, see who added them, filter by category, mark dates done (and do them again), pick a random date, and ask the other person out by text.
 
@@ -45,7 +45,7 @@ Never commit `.env.local` or real secrets.
 
 1. Open the site in **Safari** and sign in.
 2. Tap **Share**, then **Add to Home Screen**, then **Add**.
-3. Open Date Ideas from the new Home Screen icon.
+3. Open Date Jar from the new Home Screen icon.
 4. Go to **Settings → Notifications** and tap **Turn on notifications**. (iPhone only allows this from the installed app.)
 
 **Pixel / Android**

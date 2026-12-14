@@ -16,7 +16,7 @@ export function InstallBanner() {
   if (!ready || !isIOS || isStandalone || dismissedStored || dismissed) return null;
   return (
     <aside className="relative mt-4 rounded-2xl border border-border bg-card p-4 pr-12">
-      <p className="mb-3 font-semibold">Put Date Ideas on your Home Screen</p>
+      <p className="mb-3 font-semibold">Put Date Jar on your Home Screen</p>
       <IOSInstallSteps />
       <button
         type="button"

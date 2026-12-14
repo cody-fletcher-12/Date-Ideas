@@ -58,7 +58,7 @@ export function NotificationsPanel({
         const result = await Notification.requestPermission();
         setPermission(result);
         if (result !== "granted") {
-          toast.error("Notifications are blocked. Allow them for Date Ideas in your phone's settings.");
+          toast.error("Notifications are blocked. Allow them for Date Jar in your phone's settings.");
           return;
         }
         if (!vapidPublicKey) {

@@ -1,4 +1,4 @@
-/* Date Ideas service worker: push notifications and a tiny offline fallback. */
+/* Date Jar service worker: push notifications and a tiny offline fallback. */
 const CACHE = "date-ideas-v1";
 const OFFLINE_URL = "/offline.html";
 
@@ -28,9 +28,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "Date Ideas", body: event.data ? event.data.text() : "" };
+    data = { title: "Date Jar", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "Date Ideas";
+  const title = data.title || "Date Jar";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",

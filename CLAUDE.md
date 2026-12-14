@@ -1,4 +1,4 @@
-# Date Ideas: notes for Claude
+# Date Jar: notes for Claude
 
 @AGENTS.md
 

@@ -1,5 +1,5 @@
 ---
-name: Date Ideas
+name: Date Jar
 description: A shared scrapbook of date ideas for two people.
 colors:
   blush-paper: "oklch(0.968 0.018 18)"
@@ -64,7 +64,7 @@ components:
     padding: "0 10px"
 ---
 
-# Design System: Date Ideas
+# Design System: Date Jar
 
 ## Overview
 

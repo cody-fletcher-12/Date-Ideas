@@ -19,7 +19,7 @@ export function IOSInstallSteps() {
       </li>
       <li className="flex items-start gap-3">
         <Step n={3} />
-        <span>Open Date Ideas from the new icon on your Home Screen, come back here and turn on notifications.</span>
+        <span>Open Date Jar from the new icon on your Home Screen, come back here and turn on notifications.</span>
       </li>
     </ol>
   );

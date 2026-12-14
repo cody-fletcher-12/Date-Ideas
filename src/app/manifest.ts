@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Date Ideas",
-    short_name: "Dates",
+    name: "Date Jar",
+    short_name: "Date Jar",
     description: "Our shared list of date ideas.",
     id: "/",
     start_url: "/",

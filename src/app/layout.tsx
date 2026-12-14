@@ -13,10 +13,10 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Date Ideas", template: "%s · Date Ideas" },
+  title: { default: "Date Jar", template: "%s · Date Jar" },
   description: "Our shared list of date ideas.",
-  applicationName: "Date Ideas",
-  appleWebApp: { capable: true, title: "Date Ideas", statusBarStyle: "default" },
+  applicationName: "Date Jar",
+  appleWebApp: { capable: true, title: "Date Jar", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

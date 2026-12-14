@@ -10,12 +10,12 @@ export default function LoginPage() {
       <div className="flex flex-1 flex-col justify-center py-16">
         <HeartMark />
         <h1 className="mt-6 font-display text-5xl leading-[1.02] font-semibold">
-          Our date
+          Date
           <br />
-          ideas
+          Jar
         </h1>
         <p className="mt-4 max-w-[30ch] text-lg text-muted-foreground">
-          Everything we want to do together, in one list we both keep.
+          Every date we want to go on, in one jar we both fill.
         </p>
       </div>
       <div className="pb-10">
