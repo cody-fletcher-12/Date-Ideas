@@ -16,7 +16,7 @@ const photoInput = z.object({
   height: z.number().int().positive().max(10000),
 });
 
-export async function attachPhoto(input: z.input<typeof photoInput>): Promise<ActionResult> {
+export async function attachPhoto(input: z.input<typeof photoInput>): Promise<ActionResult<{ id: string }>> {
   const me = await requireUser();
   const parsed = photoInput.safeParse(input);
   if (!parsed.success || !isBlobUrl(parsed.data.url)) return { ok: false, error: "That upload didn't work" };
@@ -28,9 +28,12 @@ export async function attachPhoto(input: z.input<typeof photoInput>): Promise<Ac
     });
     if (!c) return { ok: false, error: "That date entry was removed" };
   }
-  await db.insert(schema.photo).values({ ideaId, completionId, blobUrl: url, width, height, uploadedBy: me.id });
+  const [row] = await db
+    .insert(schema.photo)
+    .values({ ideaId, completionId, blobUrl: url, width, height, uploadedBy: me.id })
+    .returning({ id: schema.photo.id });
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, data: { id: row.id } };
 }
 
 export async function deletePhoto(id: string): Promise<ActionResult> {

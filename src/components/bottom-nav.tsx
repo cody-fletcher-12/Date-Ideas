@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Dices, Heart, Plus, Settings } from "lucide-react";
+import { BookHeart, Dices, Plus, Settings } from "lucide-react";
+import { JarIcon } from "@/components/jar-icon";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
@@ -11,9 +12,10 @@ export function BottomNav() {
   // Carry the list's filters over to the Surprise picker.
   const carry = pathname === "/" || pathname === "/surprise" ? params.toString() : "";
   const items = [
-    { href: "/", label: "Ideas", icon: Heart, active: pathname === "/" || pathname.startsWith("/ideas/") && pathname !== "/ideas/new" },
-    { href: "/ideas/new", label: "Add", icon: Plus, active: pathname === "/ideas/new", primary: true },
+    { href: "/", label: "Jar", icon: JarIcon, active: pathname === "/" || (pathname.startsWith("/ideas/") && pathname !== "/ideas/new") },
     { href: `/surprise${carry ? `?${carry}` : ""}`, label: "Surprise", icon: Dices, active: pathname === "/surprise" },
+    { href: "/ideas/new", label: "Add", icon: Plus, active: pathname === "/ideas/new", primary: true },
+    { href: "/memories", label: "Memories", icon: BookHeart, active: pathname === "/memories" },
     { href: "/settings", label: "Settings", icon: Settings, active: pathname.startsWith("/settings") || pathname === "/trash" },
   ];
   return (
@@ -21,7 +23,7 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-chrome/95 pb-safe backdrop-blur-md"
     >
-      <ul className="mx-auto grid h-16 max-w-xl grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
         {items.map(({ href, label, icon: Icon, active, primary }) => (
           <li key={label}>
             <Link
@@ -43,7 +45,11 @@ export function BottomNav() {
                 </span>
               ) : (
                 <span className="flex h-8 items-center">
-                  <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} fill={active && label === "Ideas" ? "currentColor" : "none"} />
+                  {Icon === JarIcon ? (
+                    <JarIcon className="size-[22px]" filled={active} />
+                  ) : (
+                    <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} />
+                  )}
                 </span>
               )}
               {label}

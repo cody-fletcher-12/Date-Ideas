@@ -37,6 +37,7 @@ export function CompletionSheet({
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [error, setError] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
+  const [newPhotos, setNewPhotos] = useState<{ id: string; blobUrl: string; width: number | null; height: number | null }[]>([]);
   const [pending, startTransition] = useTransition();
 
   function reset() {
@@ -88,11 +89,18 @@ export function CompletionSheet({
               <SheetDescription>They&apos;ll show in the history for {ideaTitle}.</SheetDescription>
             </SheetHeader>
             <div className="px-4">
-              <PhotoManager ideaId={ideaId} completionId={savedId} photos={[]} />
+              <PhotoManager
+                ideaId={ideaId}
+                completionId={savedId}
+                photos={newPhotos}
+                onUploaded={(p) => setNewPhotos((list) => [...list, p])}
+                onRemoved={(id) => setNewPhotos((list) => list.filter((p) => p.id !== id))}
+              />
+              <p className="mt-2 text-sm text-muted-foreground">They&apos;ll also show up in Memories.</p>
             </div>
             <SheetFooter>
               <Button size="lg" variant="secondary" onClick={() => onOpenChange(false)}>
-                Done
+                {newPhotos.length ? "Done" : "Skip for now"}
               </Button>
             </SheetFooter>
           </>

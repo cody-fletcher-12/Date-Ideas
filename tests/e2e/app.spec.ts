@@ -58,12 +58,12 @@ test("mark a date done twice keeps the idea and both history entries", async ({ 
   await page.getByRole("radio", { name: "4 stars" }).click();
   await page.getByLabel("Notes").fill("Cody won");
   await page.getByRole("dialog").getByRole("button", { name: "Mark as done" }).click();
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("heading", { name: "Done once" })).toBeVisible();
 
   await page.getByRole("button", { name: "Do it again" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Mark as done" }).click();
-  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByRole("heading", { name: "Done 2 times" })).toBeVisible();
 
   await page.goto("/");
@@ -109,4 +109,30 @@ test("deleting an idea moves it to recently deleted and it can be restored", asy
   await page.getByRole("button", { name: "Restore" }).click();
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Picnic/ })).toBeVisible();
+});
+
+test("dates with photos show up in the memory book", async ({ page, context }) => {
+  const me = await signInAs(context, CODY);
+  const cat = await pool.query(`select id from category where name = 'Food spot'`);
+  const idea = await pool.query(`insert into idea (title, created_by) values ('Dumpling night', $1) returning id`, [me]);
+  await pool.query(`insert into idea_category (idea_id, category_id) values ($1, $2)`, [idea.rows[0].id, cat.rows[0].id]);
+  const done = await pool.query(
+    `insert into completion (idea_id, done_on, rating, notes, marked_by) values ($1, '2026-11-20', 5, 'Too many dumplings', $2) returning id`,
+    [idea.rows[0].id, me],
+  );
+  // A second completion without photos must not appear.
+  await pool.query(`insert into completion (idea_id, done_on, marked_by) values ($1, '2026-12-01', $2)`, [idea.rows[0].id, me]);
+  await pool.query(`insert into photo (idea_id, completion_id, blob_url, width, height, uploaded_by) values ($1, $2, 'data:image/gif;base64,R0lGODlhAQABAAAAACw=', 1, 1, $3)`, [
+    idea.rows[0].id,
+    done.rows[0].id,
+    me,
+  ]);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Memories" }).click();
+  await expect(page.getByRole("heading", { name: "Memories" })).toBeVisible();
+  await expect(page.getByText("1 date · 1 photo")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "November 2026" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Dumpling night" })).toBeVisible();
+  await expect(page.getByText("Too many dumplings")).toBeVisible();
 });

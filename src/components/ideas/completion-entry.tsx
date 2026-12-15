@@ -46,6 +46,18 @@ export function CompletionEntryControls({
           <MoreHorizontal />
         </Button>
       </div>
+      {!menu && (
+        <div className="col-span-full mt-3">
+          <PhotoManager
+            ideaId={ideaId}
+            completionId={completion.id}
+            photos={photos}
+            compact
+            addOnly
+            addLabel={photos.length ? "Add more photos" : "Add photos from this date"}
+          />
+        </div>
+      )}
       {menu && (
         <div className="col-span-full mt-2 flex flex-wrap gap-2">
           <Button
@@ -64,9 +76,12 @@ export function CompletionEntryControls({
             <Trash2 />
             Remove
           </Button>
-          <div className="w-full pt-1">
-            <PhotoManager ideaId={ideaId} completionId={completion.id} photos={photos} compact />
-          </div>
+          {photos.length > 0 && (
+            <div className="w-full pt-1">
+              <p className="mb-1.5 text-sm font-semibold">Photos from this date</p>
+              <PhotoManager ideaId={ideaId} completionId={completion.id} photos={photos} compact addLabel="Add more" />
+            </div>
+          )}
         </div>
       )}
       <CompletionSheet

@@ -167,3 +167,72 @@ export async function expiredTrash() {
     .from(idea)
     .where(lt(idea.deletedAt, sql`now() - make_interval(days => ${TRASH_DAYS})`));
 }
+
+export type Memory = {
+  completionId: string;
+  ideaId: string;
+  title: string;
+  doneOn: string;
+  rating: number | null;
+  notes: string | null;
+  markedBy: string;
+  categoryIds: string[];
+  photos: { id: string; blobUrl: string; width: number | null; height: number | null }[];
+};
+
+/** Every completed date that has at least one photo, newest first. */
+export async function listMemories(): Promise<Memory[]> {
+  const rows = await db
+    .select({
+      completionId: schema.completion.id,
+      ideaId: idea.id,
+      title: idea.title,
+      doneOn: schema.completion.doneOn,
+      rating: schema.completion.rating,
+      notes: schema.completion.notes,
+      markedBy: schema.completion.markedBy,
+    })
+    .from(schema.completion)
+    .innerJoin(idea, sql`${idea.id} = ${schema.completion.ideaId}`)
+    .where(
+      and(
+        isNull(idea.deletedAt),
+        sql`exists (select 1 from photo p where p.completion_id = "completion"."id")`,
+      ),
+    )
+    .orderBy(desc(schema.completion.doneOn), desc(schema.completion.createdAt));
+  if (!rows.length) return [];
+
+  const photos = await db
+    .select({
+      id: schema.photo.id,
+      completionId: schema.photo.completionId,
+      blobUrl: schema.photo.blobUrl,
+      width: schema.photo.width,
+      height: schema.photo.height,
+    })
+    .from(schema.photo)
+    .where(
+      inArray(
+        schema.photo.completionId,
+        rows.map((r) => r.completionId),
+      ),
+    )
+    .orderBy(asc(schema.photo.createdAt));
+  const byCompletion = new Map<string, Memory["photos"]>();
+  for (const { completionId, ...p } of photos) {
+    byCompletion.set(completionId!, [...(byCompletion.get(completionId!) ?? []), p]);
+  }
+  const withCats = await attachCategoryIds(rows.map((r) => ({ ...r, id: r.ideaId })));
+  return withCats.map((r) => ({
+    completionId: r.completionId,
+    ideaId: r.ideaId,
+    title: r.title,
+    doneOn: r.doneOn,
+    rating: r.rating,
+    notes: r.notes,
+    markedBy: r.markedBy,
+    categoryIds: r.categoryIds,
+    photos: byCompletion.get(r.completionId) ?? [],
+  }));
+}

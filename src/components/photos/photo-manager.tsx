@@ -16,11 +16,20 @@ export function PhotoManager({
   completionId,
   photos,
   compact,
+  addOnly,
+  addLabel,
+  onUploaded,
+  onRemoved,
 }: {
   ideaId: string;
   completionId: string | null;
   photos: PhotoLike[];
   compact?: boolean;
+  /** Only show the add button (the photos are shown elsewhere). */
+  addOnly?: boolean;
+  addLabel?: string;
+  onUploaded?: (photo: PhotoLike) => void;
+  onRemoved?: (id: string) => void;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -43,6 +52,7 @@ export function PhotoManager({
         });
         const saved = await attachPhoto({ ideaId, completionId, url: res.url, width, height });
         if (!saved.ok) failed++;
+        else onUploaded?.({ id: saved.data!.id, blobUrl: res.url, width, height });
       } catch (err) {
         console.error(err);
         failed++;
@@ -58,13 +68,14 @@ export function PhotoManager({
     if (!window.confirm("Delete this photo? This can't be undone.")) return;
     startTransition(async () => {
       await deletePhoto(id);
+      onRemoved?.(id);
       router.refresh();
     });
   }
 
   return (
     <div className="space-y-2">
-      {photos.length > 0 && (
+      {!addOnly && photos.length > 0 && (
         <PhotoGrid
           photos={photos}
           renderAction={(p) => (
@@ -99,7 +110,7 @@ export function PhotoManager({
         }
       >
         {uploading > 0 ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
-        {uploading > 0 ? `Uploading ${uploading}…` : photos.length ? "Add more photos" : "Add photos"}
+        {uploading > 0 ? `Uploading ${uploading}…` : (addLabel ?? (photos.length ? "Add more photos" : "Add photos"))}
       </button>
     </div>
   );
