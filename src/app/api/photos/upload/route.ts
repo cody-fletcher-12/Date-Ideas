@@ -1,39 +1,50 @@
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { issueSignedToken } from "@vercel/blob";
+import { handleUploadPresigned, type HandleUploadPresignedBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import { isAllowedEmail } from "@/lib/allowlist";
-import { blobToken } from "@/lib/blob";
+import { blobConfigured } from "@/lib/blob";
+
+const ALLOWED_TYPES = ["image/jpeg", "image/webp", "image/png"];
+const MAX_BYTES = 2 * 1024 * 1024;
 
 /**
- * Issues short-lived tokens so the browser can upload photos straight to
- * Vercel Blob. The photo row is saved afterwards by the attachPhoto action
- * (onUploadCompleted doesn't run on localhost).
+ * Hands the browser a short-lived presigned URL so it can upload a photo
+ * straight to Vercel Blob. Works with both kinds of Blob store auth:
+ * the newer OIDC setup (BLOB_STORE_ID, which Vercel adds when you connect a
+ * store) and the older BLOB_READ_WRITE_TOKEN.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  const body = (await request.json()) as HandleUploadBody;
-  const token = blobToken();
-  if (!token) {
-    console.error("Photo upload: no Blob token (BLOB_READ_WRITE_TOKEN) is set");
+  if (!blobConfigured()) {
+    console.error("Photo upload: no Blob store connected (BLOB_STORE_ID / BLOB_READ_WRITE_TOKEN missing)");
     return NextResponse.json(
       { error: "Photo storage isn't set up: connect a Blob store to the Vercel project, then redeploy." },
       { status: 500 },
     );
   }
+
+  const body = (await request.json()) as HandleUploadPresignedBody;
   try {
-    const json = await handleUpload({
-      token,
+    const json = await handleUploadPresigned({
       body,
       request,
-      onBeforeGenerateToken: async () => {
+      // Only used to verify upload-completed callbacks, which we don't request.
+      // Older token-only stores don't have the key, so give a placeholder (any
+      // stray callback then fails verification, which is what we want).
+      webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY || "none",
+      getSignedToken: async (pathname) => {
         const me = await getCurrentUser();
         if (!me || !isAllowedEmail(me.email)) throw new Error("Not signed in");
-        return {
-          allowedContentTypes: ["image/jpeg", "image/webp", "image/png"],
-          maximumSizeInBytes: 2 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
+        if (!pathname.startsWith("ideas/")) throw new Error("Invalid photo path");
+        const token = await issueSignedToken({
+          pathname,
+          operations: ["put"],
+          validUntil: Date.now() + 10 * 60 * 1000,
+          allowedContentTypes: ALLOWED_TYPES,
+          maximumSizeInBytes: MAX_BYTES,
+        });
+        return { token, urlOptions: { addRandomSuffix: true } };
       },
-      onUploadCompleted: async () => {},
     });
     return NextResponse.json(json);
   } catch (error) {

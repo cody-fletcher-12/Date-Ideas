@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { resizeImage } from "@/lib/resize-image";
@@ -46,7 +46,7 @@ export function PhotoManager({
       try {
         const { blob, width, height } = await resizeImage(file);
         const name = `ideas/${ideaId}/${completionId ?? "idea"}.jpg`;
-        const res = await upload(name, blob, {
+        const res = await uploadPresigned(name, blob, {
           access: "public",
           handleUploadUrl: "/api/photos/upload",
           contentType: "image/jpeg",
