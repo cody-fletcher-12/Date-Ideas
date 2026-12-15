@@ -41,6 +41,7 @@ export function PhotoManager({
     const list = Array.from(files).slice(0, 10);
     setUploading(list.length);
     let failed = 0;
+    let reason = "";
     for (const file of list) {
       try {
         const { blob, width, height } = await resizeImage(file);
@@ -51,16 +52,24 @@ export function PhotoManager({
           contentType: "image/jpeg",
         });
         const saved = await attachPhoto({ ideaId, completionId, url: res.url, width, height });
-        if (!saved.ok) failed++;
+        if (!saved.ok) {
+          failed++;
+          reason = saved.error;
+        }
         else onUploaded?.({ id: saved.data!.id, blobUrl: res.url, width, height });
       } catch (err) {
         console.error(err);
         failed++;
+        reason = err instanceof Error ? err.message : String(err);
       }
       setUploading((n) => n - 1);
     }
     if (input.current) input.current.value = "";
-    if (failed) toast.error(failed === list.length ? "Upload didn't work. Check your connection and try again." : `${failed} photo(s) didn't upload`);
+    if (failed) {
+      const what = failed === list.length ? "Upload didn't work." : `${failed} photo(s) didn't upload.`;
+      // Show the underlying reason so setup problems (e.g. no Blob store) are easy to spot.
+      toast.error(what, { description: reason ? reason.replace(/^Vercel Blob: /, "").slice(0, 200) : "Check your connection and try again.", duration: 10000 });
+    }
     startTransition(() => router.refresh());
   }
 

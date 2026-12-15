@@ -10,6 +10,13 @@ import { isAllowedEmail } from "@/lib/allowlist";
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = (await request.json()) as HandleUploadBody;
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    console.error("Photo upload: BLOB_READ_WRITE_TOKEN is not set");
+    return NextResponse.json(
+      { error: "Photo storage isn't set up: connect a Blob store to the Vercel project, then redeploy." },
+      { status: 500 },
+    );
+  }
   try {
     const json = await handleUpload({
       body,
@@ -27,6 +34,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     });
     return NextResponse.json(json);
   } catch (error) {
+    console.error("Photo upload failed", error);
     return NextResponse.json({ error: (error as Error).message }, { status: 400 });
   }
 }
