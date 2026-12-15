@@ -2,6 +2,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import { isAllowedEmail } from "@/lib/allowlist";
+import { blobToken } from "@/lib/blob";
 
 /**
  * Issues short-lived tokens so the browser can upload photos straight to
@@ -10,8 +11,9 @@ import { isAllowedEmail } from "@/lib/allowlist";
  */
 export async function POST(request: Request): Promise<NextResponse> {
   const body = (await request.json()) as HandleUploadBody;
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    console.error("Photo upload: BLOB_READ_WRITE_TOKEN is not set");
+  const token = blobToken();
+  if (!token) {
+    console.error("Photo upload: no Blob token (BLOB_READ_WRITE_TOKEN) is set");
     return NextResponse.json(
       { error: "Photo storage isn't set up: connect a Blob store to the Vercel project, then redeploy." },
       { status: 500 },
@@ -19,6 +21,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   try {
     const json = await handleUpload({
+      token,
       body,
       request,
       onBeforeGenerateToken: async () => {
