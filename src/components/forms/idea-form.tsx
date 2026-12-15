@@ -57,6 +57,7 @@ export function IdeaForm({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [alreadyDone, setAlreadyDone] = useState(false);
   const [showMore, setShowMore] = useState(
     Boolean(initial.locationName || initial.address || initial.mapsUrl || initial.linkUrl || initial.estCost),
   );
@@ -86,7 +87,7 @@ export function IdeaForm({
         router.push(`/ideas/${ideaId}`);
       } else {
         toast.success("Idea added");
-        router.push(`/ideas/${res.data!.id}`);
+        router.push(`/ideas/${res.data!.id}${alreadyDone ? "?log=1" : ""}`);
       }
     });
   });
@@ -231,9 +232,24 @@ export function IdeaForm({
         </button>
       )}
 
+      {!ideaId && (
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+          <input
+            type="checkbox"
+            checked={alreadyDone}
+            onChange={(e) => setAlreadyDone(e.target.checked)}
+            className="size-5 shrink-0 accent-[var(--primary)]"
+          />
+          <span>
+            <span className="block font-semibold">We&apos;ve already done this</span>
+            <span className="block text-sm text-muted-foreground">Next you&apos;ll pick when you went, add stars, notes and photos.</span>
+          </span>
+        </label>
+      )}
+
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 bg-gradient-to-t from-background from-70% to-transparent px-4 pt-4 pb-4">
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
-          {pending ? "Saving…" : ideaId ? "Save changes" : "Add idea"}
+          {pending ? "Saving…" : ideaId ? "Save changes" : alreadyDone ? "Add and log the date" : "Add idea"}
         </Button>
       </div>
     </form>

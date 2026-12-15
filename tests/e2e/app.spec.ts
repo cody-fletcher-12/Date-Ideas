@@ -136,3 +136,35 @@ test("dates with photos show up in the memory book", async ({ page, context }) =
   await expect(page.getByRole("link", { name: "Dumpling night" })).toBeVisible();
   await expect(page.getByText("Too many dumplings")).toBeVisible();
 });
+
+test("import a pasted list with category headings", async ({ page, context }) => {
+  const me = await signInAs(context, CODY);
+  await pool.query(`insert into idea (title, created_by) values ('Mini golf', $1)`, [me]);
+  await page.goto("/import");
+  await page.getByLabel("Your list").fill("Food spot:\n- Kinton ramen\n- Taco crawl\n\nDay trips:\n• Niagara wine tour\n\nActivity:\n☐ Mini golf");
+  await page.getByRole("button", { name: "Review ideas" }).click();
+  await expect(page.getByText("Already in the jar")).toBeVisible();
+  await expect(page.getByText("New: Day trips")).toBeVisible();
+  await page.getByRole("button", { name: "Add 3 ideas" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name: /Kinton ramen/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Niagara wine tour/ })).toContainText("Day trips");
+  const n = await pool.query(`select count(*)::int as n from idea`);
+  expect(n.rows[0].n).toBe(4);
+});
+
+test("add an idea we've already done and log the past date", async ({ page, context }) => {
+  await signInAs(context, CODY);
+  await page.goto("/ideas/new");
+  await page.getByLabel("What's the idea?").fill("First date at the AGO");
+  await page.getByRole("button", { name: /Activity/ }).click();
+  await page.getByText("We've already done this").click();
+  await page.getByRole("button", { name: "Add and log the date" }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByText("How was it?")).toBeVisible();
+  await sheet.getByLabel("When did you go?").fill("2025-02-14");
+  await sheet.getByRole("radio", { name: "5 stars" }).click();
+  await sheet.getByRole("button", { name: "Mark as done" }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await expect(page.getByText("Fri, Feb 14, 2025")).toBeVisible();
+});

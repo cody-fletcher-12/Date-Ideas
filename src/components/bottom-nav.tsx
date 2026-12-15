@@ -16,7 +16,7 @@ export function BottomNav() {
     { href: `/surprise${carry ? `?${carry}` : ""}`, label: "Surprise", icon: Dices, active: pathname === "/surprise" },
     { href: "/ideas/new", label: "Add", icon: Plus, active: pathname === "/ideas/new", primary: true },
     { href: "/memories", label: "Memories", icon: BookHeart, active: pathname === "/memories" },
-    { href: "/settings", label: "Settings", icon: Settings, active: pathname.startsWith("/settings") || pathname === "/trash" },
+    { href: "/settings", label: "Settings", icon: Settings, active: pathname.startsWith("/settings") || pathname === "/trash" || pathname === "/import" },
   ];
   return (
     <nav

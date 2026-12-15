@@ -16,17 +16,24 @@ import { CompletionEntryControls } from "@/components/ideas/completion-entry";
 import { DeleteIdeaButton } from "@/components/ideas/delete-idea-button";
 import { Button } from "@/components/ui/button";
 
-export default function IdeaPage({ params }: PageProps<"/ideas/[id]">) {
+export default function IdeaPage({ params, searchParams }: PageProps<"/ideas/[id]">) {
   return (
     <Suspense fallback={<DetailSkeleton />}>
-      <IdeaDetail params={params} />
+      <IdeaDetail params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function IdeaDetail({ params }: { params: PageProps<"/ideas/[id]">["params"] }) {
+async function IdeaDetail({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/ideas/[id]">["params"];
+  searchParams: PageProps<"/ideas/[id]">["searchParams"];
+}) {
   const me = await requireUser();
   const { id } = await params;
+  const autoLog = (await searchParams).log === "1";
   const [idea, categories, people, partner] = await Promise.all([getIdea(id), listCategories(), listPeople(), getPartner(me)]);
   if (!idea) notFound();
 
@@ -73,6 +80,7 @@ async function IdeaDetail({ params }: { params: PageProps<"/ideas/[id]">["params
           ideaId={idea.id}
           ideaTitle={idea.title}
           timesDone={timesDone}
+          autoLog={autoLog}
           request={{ partnerName: partner ? personName(partner) : null, partnerPhone: partner?.phone ?? null, template: me.requestTemplate }}
         />
 

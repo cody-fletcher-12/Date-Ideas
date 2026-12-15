@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { CalendarHeart, Check, MessageCircleHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CompletionSheet } from "@/components/ideas/completion-sheet";
@@ -11,16 +12,27 @@ export function IdeaActions({
   ideaTitle,
   timesDone,
   request,
+  autoLog,
 }: {
   ideaId: string;
   ideaTitle: string;
   timesDone: number;
   request: Omit<RequestSheetProps, "open" | "onOpenChange" | "ideaId" | "ideaTitle">;
+  /** Open the "Mark as done" sheet straight away (after "We've already done this"). */
+  autoLog?: boolean;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [doneOpen, setDoneOpen] = useState(false);
   const [doneKey, setDoneKey] = useState(0);
   const [reqOpen, setReqOpen] = useState(false);
   const [reqKey, setReqKey] = useState(0);
+  useEffect(() => {
+    if (!autoLog) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open driven by the URL
+    setDoneOpen(true);
+    router.replace(pathname, { scroll: false });
+  }, [autoLog, pathname, router]);
   return (
     <>
       <div className="grid grid-cols-2 gap-2">

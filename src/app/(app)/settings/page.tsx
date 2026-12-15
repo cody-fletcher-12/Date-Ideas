@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronRight, Trash2 } from "lucide-react";
+import { ChevronRight, ClipboardList, Trash2 } from "lucide-react";
 import { count, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser, getPartner } from "@/lib/session";
@@ -97,6 +97,11 @@ async function Settings() {
       </Section>
 
       <Section id="more" title="More">
+        <Link href="/import" className="mb-2 flex h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 font-medium">
+          <ClipboardList className="size-5 text-muted-foreground" />
+          <span className="flex-1">Import a list of ideas</span>
+          <ChevronRight className="size-5 text-muted-foreground" />
+        </Link>
         <Link href="/trash" className="flex h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 font-medium">
           <Trash2 className="size-5 text-muted-foreground" />
           <span className="flex-1">Recently deleted</span>

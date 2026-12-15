@@ -85,12 +85,17 @@ function FirstRun({ partnerName }: { partnerName: string | null }) {
         A restaurant you keep walking past, a hike, a movie night theme. Add it here and{" "}
         {partnerName ?? "your partner"} will see it too.
       </p>
-      <Button asChild size="lg" className="mt-6">
-        <Link href="/ideas/new">
-          <Plus />
-          Add the first idea
-        </Link>
-      </Button>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button asChild size="lg">
+          <Link href="/ideas/new">
+            <Plus />
+            Add the first idea
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="bg-card">
+          <Link href="/import">Import a list</Link>
+        </Button>
+      </div>
     </div>
   );
 }

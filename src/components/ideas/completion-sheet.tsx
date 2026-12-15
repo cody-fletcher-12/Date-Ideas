@@ -113,7 +113,7 @@ export function CompletionSheet({
               <SheetDescription className="line-clamp-1">{ideaTitle}</SheetDescription>
             </SheetHeader>
             <div className="space-y-5 px-4">
-              <Field id="doneOn" label="When" error={error ?? undefined}>
+              <Field id="doneOn" label="When did you go?" error={error ?? undefined}>
                 <Input
                   id="doneOn"
                   type="date"
