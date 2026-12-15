@@ -187,7 +187,7 @@ export function FilterBar({
               className="flex-1"
               onClick={() => {
                 setQ("");
-                go(DEFAULT_FILTERS);
+                go({ ...DEFAULT_FILTERS, list: filters.list });
               }}
             >
               Reset all

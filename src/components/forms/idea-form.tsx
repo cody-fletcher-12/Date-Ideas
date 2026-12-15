@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { swatchOrDefault } from "@/lib/palette";
 import { COST_LABELS, COST_LEVELS, type CostLevel } from "@/lib/constants";
 import { ideaInput } from "@/lib/validation";
+import { LIST_LABELS, LISTS, type IdeaList } from "@/lib/filters";
+import { Segmented } from "@/components/segmented";
 import { createIdea, updateIdea } from "@/app/actions/ideas";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,7 @@ type FormIn = z.input<typeof ideaInput>;
 type FormOut = z.output<typeof ideaInput>;
 
 export type IdeaFormValues = {
+  list: IdeaList;
   title: string;
   categoryIds: string[];
   description: string;
@@ -35,6 +38,7 @@ export type IdeaFormValues = {
 };
 
 export const EMPTY_IDEA: IdeaFormValues = {
+  list: "jar",
   title: "",
   categoryIds: [],
   description: "",
@@ -49,10 +53,13 @@ export const EMPTY_IDEA: IdeaFormValues = {
 export function IdeaForm({
   ideaId,
   initial,
+  list,
   categories,
 }: {
   ideaId?: string;
   initial: IdeaFormValues;
+  /** Which list a new idea starts on (overrides initial.list). */
+  list?: IdeaList;
   categories: CategoryLike[];
 }) {
   const router = useRouter();
@@ -68,7 +75,7 @@ export function IdeaForm({
     setError,
     getValues,
     formState: { errors },
-  } = useForm<FormIn, unknown, FormOut>({ resolver: zodResolver(ideaInput), defaultValues: initial });
+  } = useForm<FormIn, unknown, FormOut>({ resolver: zodResolver(ideaInput), defaultValues: list ? { ...initial, list } : initial });
 
   // Validate on the client, then send the raw values; the server parses them again.
   const onSubmit = handleSubmit(() => {
@@ -94,6 +101,26 @@ export function IdeaForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <Controller
+        control={control}
+        name="list"
+        render={({ field }) => (
+          <div className="space-y-2">
+            <Segmented
+              label="Which list?"
+              value={(field.value ?? "jar") as IdeaList}
+              onChange={field.onChange}
+              options={LISTS.map((l) => ({ value: l, label: LIST_LABELS[l] }))}
+            />
+            <p className="text-sm text-muted-foreground">
+              {field.value === "bucket"
+                ? "Big plans: getaways, trips, once-in-a-while things."
+                : "Everyday dates you could do any week."}
+            </p>
+          </div>
+        )}
+      />
+
       <Field id="title" label="What's the idea?" error={errors.title?.message}>
         <Input
           id="title"

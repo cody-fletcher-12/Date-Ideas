@@ -11,14 +11,16 @@ import { PersonAvatar, personName } from "@/components/person";
 import { Stars } from "@/components/ideas/star-rating";
 import { PhotoCarousel } from "@/components/photos/photo-carousel";
 import { Button } from "@/components/ui/button";
+import { ListTabs } from "@/components/list-tabs";
+import { parseList } from "@/lib/filters";
 
 export const metadata: Metadata = { title: "Memories" };
 
-export default function MemoriesPage() {
+export default function MemoriesPage({ searchParams }: PageProps<"/memories">) {
   return (
     <main className="mx-auto max-w-xl px-4 pt-safe">
       <Suspense fallback={<MemoriesSkeleton />}>
-        <MemoryBook />
+        <MemoryBook searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -29,9 +31,11 @@ function monthLabel(iso: string) {
   return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
-async function MemoryBook() {
+async function MemoryBook({ searchParams }: { searchParams: PageProps<"/memories">["searchParams"] }) {
   const me = await requireUser();
-  const [memories, categories, people] = await Promise.all([listMemories(), listCategories(), listPeople()]);
+  const list = parseList((await searchParams).list);
+  const bucket = list === "bucket";
+  const [memories, categories, people] = await Promise.all([listMemories(list), listCategories(), listPeople()]);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const personById = new Map(people.map((p) => [p.id, p]));
   const photoCount = memories.reduce((n, m) => n + m.photos.length, 0);
@@ -55,15 +59,25 @@ async function MemoryBook() {
         )}
       </header>
 
+      <div className="pt-2 pb-2">
+        <ListTabs label="Which memories" current={list} hrefFor={(l) => (l === "bucket" ? "/memories?list=bucket" : "/memories")} />
+      </div>
+
       {memories.length === 0 ? (
         <div className="mt-4 rounded-3xl bg-accent px-6 py-9 text-accent-foreground">
           <BookHeart className="size-9" />
-          <p className="mt-4 font-display text-2xl leading-tight font-semibold text-balance">Your memory book starts with your first photo.</p>
+          <p className="mt-4 font-display text-2xl leading-tight font-semibold text-balance">
+            {bucket ? "Your first big adventure goes here." : "Your memory book starts with your first photo."}
+          </p>
           <p className="mt-3 text-[15px] opacity-85">
-            When you mark a date as done, add a few photos from it. Every date with photos gets its own page here.
+            {bucket
+              ? "When you tick something off the bucket list, add photos from the trip. Each one gets its own page here."
+              : "When you mark a date as done, add a few photos from it. Every date with photos gets its own page here."}
           </p>
           <Button asChild size="lg" className="mt-6">
-            <Link href="/?status=done">See your completed dates</Link>
+            <Link href={bucket ? "/?list=bucket&status=done" : "/?status=done"}>
+              {bucket ? "See your bucket list" : "See your completed dates"}
+            </Link>
           </Button>
         </div>
       ) : (

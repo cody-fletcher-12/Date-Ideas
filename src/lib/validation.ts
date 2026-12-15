@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { COST_LEVELS } from "@/lib/constants";
 import { SWATCH_KEYS } from "@/lib/palette";
+import { LISTS } from "@/lib/filters";
 
 const optionalText = (max: number) =>
   z
@@ -19,6 +20,7 @@ const optionalUrl = z
   .refine((v) => v === null || /^https?:\/\/\S+$/i.test(v), "Enter a full link starting with https://");
 
 export const ideaInput = z.object({
+  list: z.enum(LISTS).optional().default("jar"),
   title: z.string().trim().min(1, "Give the idea a name").max(120, "Keep it under 120 characters"),
   categoryIds: z.array(z.uuid()).min(1, "Pick at least one category"),
   description: optionalText(4000),

@@ -6,7 +6,7 @@ const B = "22222222-2222-4222-8222-222222222222";
 
 describe("parseFilters", () => {
   it("defaults everything", () => {
-    expect(parseFilters({})).toEqual({ cats: [], status: "all", by: "anyone", q: "", sort: "new" });
+    expect(parseFilters({})).toEqual({ list: "jar", cats: [], status: "all", by: "anyone", q: "", sort: "new" });
   });
 
   it("reads repeated and comma-separated categories, dropping junk", () => {
@@ -16,6 +16,11 @@ describe("parseFilters", () => {
   it("falls back on unknown values", () => {
     const f = parseFilters({ status: "weird", by: "x", sort: "zzz" });
     expect(f).toMatchObject({ status: "all", by: "anyone", sort: "new" });
+  });
+
+  it("reads the list, defaulting to the jar", () => {
+    expect(parseFilters({ list: "bucket" }).list).toBe("bucket");
+    expect(parseFilters({ list: "nope" }).list).toBe("jar");
   });
 
   it("works with URLSearchParams", () => {
@@ -30,7 +35,7 @@ describe("toSearch", () => {
   });
 
   it("round-trips", () => {
-    const f = { cats: [A, B], status: "done" as const, by: "partner" as const, q: "tacos", sort: "az" as const };
+    const f = { list: "bucket" as const, cats: [A, B], status: "done" as const, by: "partner" as const, q: "tacos", sort: "az" as const };
     expect(parseFilters(new URLSearchParams(toSearch(f).slice(1)))).toEqual(f);
   });
 });
@@ -43,6 +48,6 @@ describe("helpers", () => {
   });
 
   it("counts active filters (sort doesn't count)", () => {
-    expect(activeFilterCount({ cats: [A], status: "todo", by: "anyone", q: "", sort: "az" })).toBe(2);
+    expect(activeFilterCount({ list: "jar", cats: [A], status: "todo", by: "anyone", q: "", sort: "az" })).toBe(2);
   });
 });

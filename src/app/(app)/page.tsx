@@ -10,6 +10,7 @@ import { personName } from "@/components/person";
 import { Button } from "@/components/ui/button";
 import { ClearFiltersLink } from "./clear-filters-link";
 import { InstallBanner } from "@/components/pwa/install-banner";
+import { ListTabs } from "@/components/list-tabs";
 
 export default function ListPage({ searchParams }: PageProps<"/">) {
   return (
@@ -29,22 +30,28 @@ async function IdeaList({ searchParams }: { searchParams: PageProps<"/">["search
     listPeople(),
     listIdeas(filters, me),
     getPartner(me),
-    countIdeas(),
+    countIdeas(filters.list),
   ]);
   const catById = new Map(categories.map((c) => [c.id, c]));
   const personById = new Map(people.map((p) => [p.id, p]));
   const filtered = activeFilterCount(filters) > 0;
+  const bucket = filters.list === "bucket";
+  const noun = bucket ? "plan" : "idea";
 
   return (
     <>
       <header className="flex items-end justify-between gap-3 pt-6 pb-4">
         <div>
-          <h1 className="font-display text-[2.1rem] leading-none font-semibold">Our ideas</h1>
+          <h1 className="font-display text-[2.1rem] leading-none font-semibold">{bucket ? "Bucket list" : "Our ideas"}</h1>
           <p className="mt-1.5 text-sm text-muted-foreground tabular">
-            {filtered ? `${ideas.length} of ${total} ideas` : total === 1 ? "1 idea" : `${total} ideas`}
+            {filtered ? `${ideas.length} of ${total} ${noun}s` : total === 1 ? `1 ${noun}` : `${total} ${noun}s`}
           </p>
         </div>
       </header>
+
+      <div className="mb-4">
+        <ListTabs label="Which list" current={filters.list} hrefFor={(l) => (l === "bucket" ? "/?list=bucket" : "/")} />
+      </div>
 
       <InstallBanner />
 
@@ -61,13 +68,14 @@ async function IdeaList({ searchParams }: { searchParams: PageProps<"/">["search
           />
         ))}
 
-        {total === 0 && <FirstRun partnerName={partner ? personName(partner) : null} />}
+        {total === 0 &&
+          (bucket ? <BucketFirstRun /> : <FirstRun partnerName={partner ? personName(partner) : null} />)}
         {total > 0 && ideas.length === 0 && (
           <div className="flex flex-col items-center rounded-2xl border border-dashed border-border px-6 py-10 text-center">
             <SearchX className="size-8 text-muted-foreground" />
             <p className="mt-3 font-semibold">Nothing matches those filters</p>
             <p className="mt-1 text-sm text-muted-foreground">Try fewer categories or a different search.</p>
-            <ClearFiltersLink />
+            <ClearFiltersLink list={filters.list} />
           </div>
         )}
       </section>
@@ -96,6 +104,25 @@ function FirstRun({ partnerName }: { partnerName: string | null }) {
           <Link href="/import">Import a list</Link>
         </Button>
       </div>
+    </div>
+  );
+}
+
+function BucketFirstRun() {
+  return (
+    <div className="rounded-3xl bg-accent px-6 py-9 text-accent-foreground">
+      <p className="font-display text-2xl leading-tight font-semibold text-balance">
+        Dream a little bigger.
+      </p>
+      <p className="mt-3 text-[15px] opacity-85">
+        Weekend getaways, trips, concerts worth travelling for. The big things you want to do together go here.
+      </p>
+      <Button asChild size="lg" className="mt-6">
+        <Link href="/ideas/new?list=bucket">
+          <Plus />
+          Add to the bucket list
+        </Link>
+      </Button>
     </div>
   );
 }

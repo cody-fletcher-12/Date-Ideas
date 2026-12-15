@@ -48,6 +48,7 @@ async function EditIdea({ params }: { params: PageProps<"/ideas/[id]/edit">["par
           ideaId={id}
           categories={categories}
           initial={{
+            list: idea.list,
             title: idea.title,
             categoryIds: idea.categoryIds,
             description: idea.description ?? "",

@@ -14,6 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import type { CostLevel } from "@/lib/constants";
+import type { IdeaList } from "@/lib/filters";
 
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -127,6 +128,8 @@ export const idea = pgTable(
     address: text("address"),
     mapsUrl: text("maps_url"),
     linkUrl: text("link_url"),
+    /** Which list the idea lives on: the everyday date jar or the big-ticket bucket list. */
+    list: text("list").$type<IdeaList>().notNull().default("jar"),
     createdBy: uuid("created_by")
       .notNull()
       .references(() => user.id),
@@ -135,6 +138,7 @@ export const idea = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
   },
   (t) => [
+    check("idea_list_check", sql`${t.list} in ('jar','bucket')`),
     check(
       "idea_cost_level_check",
       sql`${t.costLevel} in ('free','cheap','moderate','splurge')`,

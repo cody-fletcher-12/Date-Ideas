@@ -49,7 +49,7 @@ async function IdeaDetail({
     <>
       <PageHeader
         title=""
-        back="/"
+        back={idea.list === "bucket" ? "/?list=bucket" : "/"}
         action={
           <Button asChild variant="ghost" size="icon" aria-label="Edit idea">
             <Link href={`/ideas/${id}/edit`}>

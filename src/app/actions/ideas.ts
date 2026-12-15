@@ -14,6 +14,7 @@ const { idea, ideaCategory, photo } = schema;
 
 function toRow(data: ReturnType<typeof ideaInput.parse>) {
   return {
+    list: data.list,
     title: data.title,
     description: data.description,
     costLevel: data.costLevel,

@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
-import type { Filters } from "@/lib/filters";
+import type { Filters, IdeaList } from "@/lib/filters";
 import type { AppUser } from "@/lib/session";
 import { TRASH_DAYS } from "@/lib/constants";
 
@@ -42,7 +42,7 @@ export type IdeaCard = {
 };
 
 function filterConditions(f: Filters, me: AppUser) {
-  const conds = [isNull(idea.deletedAt)];
+  const conds = [isNull(idea.deletedAt), eq(idea.list, f.list)];
   if (f.cats.length) {
     conds.push(
       sql`exists (select 1 from idea_category ic where ic.idea_id = "idea"."id" and ic.category_id in (${sql.join(
@@ -116,11 +116,11 @@ async function attachCategoryIds<T extends { id: string }>(rows: T[]): Promise<(
   return rows.map((r) => ({ ...r, categoryIds: byIdea.get(r.id) ?? [] }));
 }
 
-export async function countIdeas(): Promise<number> {
+export async function countIdeas(list: IdeaList = "jar"): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(idea)
-    .where(isNull(idea.deletedAt));
+    .where(and(isNull(idea.deletedAt), eq(idea.list, list)));
   return row?.n ?? 0;
 }
 
@@ -181,7 +181,7 @@ export type Memory = {
 };
 
 /** Every completed date that has at least one photo, newest first. */
-export async function listMemories(): Promise<Memory[]> {
+export async function listMemories(list: IdeaList = "jar"): Promise<Memory[]> {
   const rows = await db
     .select({
       completionId: schema.completion.id,
@@ -197,6 +197,7 @@ export async function listMemories(): Promise<Memory[]> {
     .where(
       and(
         isNull(idea.deletedAt),
+        eq(idea.list, list),
         sql`exists (select 1 from photo p where p.completion_id = "completion"."id")`,
       ),
     )

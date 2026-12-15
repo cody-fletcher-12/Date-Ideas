@@ -168,3 +168,27 @@ test("add an idea we've already done and log the past date", async ({ page, cont
   await page.getByRole("button", { name: "Skip for now" }).click();
   await expect(page.getByText("Fri, Feb 14, 2025")).toBeVisible();
 });
+
+test("bucket list ideas live on their own list with their own memories tab", async ({ page, context }) => {
+  await signInAs(context, CODY);
+  await page.goto("/?list=bucket");
+  await expect(page.getByText("Dream a little bigger.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Add to the bucket list" }).click();
+  await expect(page.getByRole("radio", { name: "Bucket list" })).toHaveAttribute("aria-checked", "true");
+  await page.getByLabel("What's the idea?").fill("Weekend in Montreal");
+  await page.getByRole("button", { name: /Activity/ }).click();
+  await page.getByRole("button", { name: "Add idea" }).click();
+  await expect(page.getByRole("heading", { name: "Weekend in Montreal" })).toBeVisible();
+
+  await page.goto("/?list=bucket");
+  await expect(page.getByRole("heading", { name: "Bucket list" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Weekend in Montreal/ })).toBeVisible();
+
+  await page.getByRole("link", { name: "Date jar" }).click();
+  await expect(page.getByRole("heading", { name: "Our ideas" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Weekend in Montreal/ })).toHaveCount(0);
+
+  await page.goto("/memories?list=bucket");
+  await expect(page.getByText("Your first big adventure goes here.")).toBeVisible();
+});

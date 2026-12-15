@@ -29,4 +29,5 @@ export const DEFAULT_CATEGORIES: { name: string; emoji: string; color: SwatchKey
   { name: "Food spot", emoji: "🍜", color: "tomato" },
   { name: "Photography", emoji: "📸", color: "sky" },
   { name: "Chill night", emoji: "🕯️", color: "lilac" },
+  { name: "Getaway", emoji: "🧳", color: "teal" },
 ];

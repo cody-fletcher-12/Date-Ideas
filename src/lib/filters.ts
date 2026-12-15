@@ -4,6 +4,15 @@
  * used on both client and server.
  */
 
+export const LISTS = ["jar", "bucket"] as const;
+export type IdeaList = (typeof LISTS)[number];
+export const LIST_LABELS: Record<IdeaList, string> = { jar: "Date jar", bucket: "Bucket list" };
+
+export function parseList(value: string | string[] | undefined | null): IdeaList {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v === "bucket" ? "bucket" : "jar";
+}
+
 export const STATUSES = ["all", "todo", "done"] as const;
 export const BY_OPTIONS = ["anyone", "me", "partner"] as const;
 export const SORTS = ["new", "old", "recent", "az"] as const;
@@ -13,6 +22,7 @@ export type By = (typeof BY_OPTIONS)[number];
 export type Sort = (typeof SORTS)[number];
 
 export type Filters = {
+  list: IdeaList;
   cats: string[];
   status: Status;
   by: By;
@@ -20,7 +30,7 @@ export type Filters = {
   sort: Sort;
 };
 
-export const DEFAULT_FILTERS: Filters = { cats: [], status: "all", by: "anyone", q: "", sort: "new" };
+export const DEFAULT_FILTERS: Filters = { list: "jar", cats: [], status: "all", by: "anyone", q: "", sort: "new" };
 
 export const STATUS_LABELS: Record<Status, string> = { all: "All", todo: "Not done yet", done: "Completed" };
 export const BY_LABELS: Record<By, string> = { anyone: "Anyone", me: "Me", partner: "Partner" };
@@ -53,6 +63,7 @@ export function parseFilters(params: ParamsLike): Filters {
     .map((c) => c.trim())
     .filter((c) => UUID.test(c));
   return {
+    list: parseList(get(params, "list")[0]),
     cats: Array.from(new Set(cats)),
     status: oneOf(get(params, "status")[0], STATUSES, "all"),
     by: oneOf(get(params, "by")[0], BY_OPTIONS, "anyone"),
@@ -64,6 +75,7 @@ export function parseFilters(params: ParamsLike): Filters {
 /** Builds "?cat=..&status=.." with defaults left out. Returns "" when everything is default. */
 export function toSearch(f: Partial<Filters>): string {
   const p = new URLSearchParams();
+  if (f.list && f.list !== "jar") p.set("list", f.list);
   for (const c of f.cats ?? []) p.append("cat", c);
   if (f.status && f.status !== "all") p.set("status", f.status);
   if (f.by && f.by !== "anyone") p.set("by", f.by);
