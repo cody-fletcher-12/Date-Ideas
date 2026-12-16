@@ -155,7 +155,11 @@ async function IdeaDetail({
                 const photos = idea.photos.filter((p) => p.completionId === c.id);
                 const by = personById.get(c.markedBy);
                 return (
-                  <li key={c.id} className="grid grid-cols-[1fr_auto] items-start rounded-2xl border border-border bg-card p-4">
+                  <li
+                    key={c.id}
+                    id={`date-${c.id}`}
+                    className="grid scroll-mt-6 grid-cols-[1fr_auto] items-start rounded-2xl border border-border bg-card p-4 target:ring-2 target:ring-primary/40"
+                  >
                     <div className="min-w-0 space-y-1.5">
                       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-semibold">{formatIsoDate(c.doneOn, { year: true, weekday: true })}</span>

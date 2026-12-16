@@ -5,12 +5,14 @@ import { requireUser, getPartner } from "@/lib/session";
 import { countIdeas, listCategories, listIdeas, listPeople } from "@/lib/data";
 import { activeFilterCount, parseFilters } from "@/lib/filters";
 import { FilterBar } from "@/components/filter-bar";
-import { IdeaCard, IdeaCardSkeleton } from "@/components/idea-card";
+import { IdeaCard, IdeaCardSkeleton, IdeaTile } from "@/components/idea-card";
 import { personName } from "@/components/person";
 import { Button } from "@/components/ui/button";
 import { ClearFiltersLink } from "./clear-filters-link";
 import { InstallBanner } from "@/components/pwa/install-banner";
 import { ListTabs } from "@/components/list-tabs";
+import { ViewToggle } from "@/components/view-toggle";
+import { getViewMode } from "@/lib/view-mode.server";
 
 export default function ListPage({ searchParams }: PageProps<"/">) {
   return (
@@ -25,13 +27,15 @@ export default function ListPage({ searchParams }: PageProps<"/">) {
 async function IdeaList({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const me = await requireUser();
   const filters = parseFilters(await searchParams);
-  const [categories, people, ideas, partner, total] = await Promise.all([
+  const [categories, people, ideas, partner, total, view] = await Promise.all([
     listCategories(),
     listPeople(),
     listIdeas(filters, me),
     getPartner(me),
     countIdeas(filters.list),
+    getViewMode("jar"),
   ]);
+  const grid = view === "grid";
   const catById = new Map(categories.map((c) => [c.id, c]));
   const personById = new Map(people.map((p) => [p.id, p]));
   const filtered = activeFilterCount(filters) > 0;
@@ -47,6 +51,7 @@ async function IdeaList({ searchParams }: { searchParams: PageProps<"/">["search
             {filtered ? `${ideas.length} of ${total} ${noun}s` : total === 1 ? `1 ${noun}` : `${total} ${noun}s`}
           </p>
         </div>
+        {total > 0 && <ViewToggle page="jar" value={view} />}
       </header>
 
       <div className="mb-4">
@@ -58,15 +63,25 @@ async function IdeaList({ searchParams }: { searchParams: PageProps<"/">["search
       {total > 0 && <FilterBar filters={filters} categories={categories} partnerName={personName(partner)} />}
 
       <section aria-label="Ideas" className="mt-4 space-y-3 pb-6">
-        {ideas.map((idea) => (
-          <IdeaCard
-            key={idea.id}
-            idea={idea}
-            meId={me.id}
-            author={personById.get(idea.createdBy)}
-            categories={idea.categoryIds.map((id) => catById.get(id)!).filter(Boolean)}
-          />
-        ))}
+        {grid ? (
+          ideas.length > 0 && (
+            <div className="grid grid-cols-2 gap-3">
+              {ideas.map((idea) => (
+                <IdeaTile key={idea.id} idea={idea} categories={idea.categoryIds.map((id) => catById.get(id)!).filter(Boolean)} />
+              ))}
+            </div>
+          )
+        ) : (
+          ideas.map((idea) => (
+            <IdeaCard
+              key={idea.id}
+              idea={idea}
+              meId={me.id}
+              author={personById.get(idea.createdBy)}
+              categories={idea.categoryIds.map((id) => catById.get(id)!).filter(Boolean)}
+            />
+          ))
+        )}
 
         {total === 0 &&
           (bucket ? <BucketFirstRun /> : <FirstRun partnerName={partner ? personName(partner) : null} />)}

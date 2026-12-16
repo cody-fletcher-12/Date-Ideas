@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type PhotoLike = { id: string; blobUrl: string; width: number | null; height: number | null };
@@ -33,11 +34,10 @@ export function PhotoCarousel({ photos, label }: { photos: PhotoLike[]; label: s
             key={p.id}
             type="button"
             onClick={() => setOpen(p)}
-            className="aspect-[4/5] w-full shrink-0 snap-center bg-muted"
+            className="relative aspect-[4/5] w-full shrink-0 snap-center bg-muted"
             aria-label={`Photo ${i + 1} of ${photos.length}, view full size`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.blobUrl} alt="" loading="lazy" className="size-full object-cover" />
+            <Image src={p.blobUrl} alt="" fill sizes="(max-width: 576px) 100vw, 556px" className="object-cover" />
           </button>
         ))}
       </div>

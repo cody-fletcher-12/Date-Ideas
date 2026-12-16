@@ -180,7 +180,7 @@ export type Memory = {
   photos: { id: string; blobUrl: string; width: number | null; height: number | null }[];
 };
 
-/** Every completed date that has at least one photo, newest first. */
+/** Every completed date, with its photos if any, newest first. */
 export async function listMemories(list: IdeaList = "jar"): Promise<Memory[]> {
   const rows = await db
     .select({
@@ -194,13 +194,7 @@ export async function listMemories(list: IdeaList = "jar"): Promise<Memory[]> {
     })
     .from(schema.completion)
     .innerJoin(idea, sql`${idea.id} = ${schema.completion.ideaId}`)
-    .where(
-      and(
-        isNull(idea.deletedAt),
-        eq(idea.list, list),
-        sql`exists (select 1 from photo p where p.completion_id = "completion"."id")`,
-      ),
-    )
+    .where(and(isNull(idea.deletedAt), eq(idea.list, list)))
     .orderBy(desc(schema.completion.doneOn), desc(schema.completion.createdAt));
   if (!rows.length) return [];
 
